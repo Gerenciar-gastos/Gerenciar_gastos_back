@@ -1,12 +1,13 @@
 import prisma from "@/database/database";
+import { invalidDataError } from "@/erros/invalidDataError";
 
 
-async function findByEmailPassword(mode) {
+async function findByEmailPassword(mode: string) {
     const isCPF = (/^\d{3}\.\d{3}\.\d{3}-\d{2}$/).test(mode);
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mode);
 
     if (!isCPF && !isEmail) {
-        throw new Error('O valor fornecido não é um CPF ou e-mail válido.');
+        throw invalidDataError("O valor fornecido não é um CPF ou e-mail válido.");
     } else if (isCPF) {
         const user = await prisma.users.findUnique({
             where: {

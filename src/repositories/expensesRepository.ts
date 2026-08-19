@@ -2,18 +2,17 @@ import prisma from "@/database/database";
 import { Expense } from "@/protocols";
 
 async function addexpensesPost(monthId: number, containers: any[]) {
-
     const createdCards = [];
 
     for (const cardData of containers) {
         const card = await prisma.card.create({
             data: {
-                name: cardData.nameCard, 
-                monthId: monthId,
+                name: cardData.nameCard,
+                monthId,
             },
         });
 
-        let createdExpenses = [];
+        const createdExpenses = [];
 
         if (cardData.entries && cardData.entries.length > 0) {
             for (const expenseData of cardData.entries) {
@@ -22,7 +21,7 @@ async function addexpensesPost(monthId: number, containers: any[]) {
                         person: expenseData.person,
                         name: expenseData.name,
                         value: expenseData.value,
-                        cardId: card.id, 
+                        cardId: card.id,
                     },
                 });
                 createdExpenses.push(expense);
@@ -34,57 +33,74 @@ async function addexpensesPost(monthId: number, containers: any[]) {
             expenses: createdExpenses,
         });
     }
+
     return createdCards;
 }
 
-async function expenseExists(id:number) {
-    const expense = await prisma.expense.findMany({
-        where:{
-            id
-        }
-    })
-    return expense
-}
-
 async function deleteExpensesDelete(id: number) {
-    const expense = await prisma.expense.deleteMany({
+    return prisma.expense.deleteMany({
         where: {
-            id
-        }
-    })
-    return expense
+            id,
+        },
+    });
 }
 
-async function updateExpesesPut(expenses: Expense[], newCardName: string | null, cardId: number) {
+type NewExpenseInput = {
+    name: string;
+    value: number;
+    person: string;
+};
+
+async function updateExpesesPut(
+    expenses: Expense[],
+    newExpenses: NewExpenseInput[],
+    newCardName: string | null,
+    cardId: number
+) {
     if (newCardName) {
         await prisma.card.update({
             where: {
-                id: cardId, 
+                id: cardId,
             },
             data: {
-                name: newCardName, 
+                name: newCardName,
             },
         });
     }
+
     const updatedExpenses = await Promise.all(
         expenses.map(async (expense) => {
-            return await prisma.expense.update({
+            return prisma.expense.update({
                 where: {
-                    id: expense.id, 
+                    id: expense.id,
                 },
                 data: {
-                    value: Number(expense.value), 
+                    value: Number(expense.value),
                     name: expense.name,
-                    person: expense.person   
+                    person: expense.person,
                 },
             });
         })
     );
 
-    return updatedExpenses;
+    const createdExpenses = await Promise.all(
+        newExpenses.map(async (expense) => {
+            return prisma.expense.create({
+                data: {
+                    name: expense.name,
+                    value: Number(expense.value),
+                    person: expense.person,
+                    cardId,
+                },
+            });
+        })
+    );
+
+    return [...updatedExpenses, ...createdExpenses];
 }
 
-
 export const expensesRepository = {
-    addexpensesPost, expenseExists, deleteExpensesDelete, updateExpesesPut
+    addexpensesPost,
+    deleteExpensesDelete,
+    updateExpesesPut,
 };

@@ -1,31 +1,28 @@
-import { unauthorizedError, unauthorizedType } from "@/erros/unauthorizedRrror";
-import { HomeRepository } from "@/repositories/homeRepository";
+import { notFoundError } from "@/erros/notFoundError";
+import { ownershipRepository } from "@/repositories/ownershipRepository";
 import { CardRepository } from "@/repositories/userRepository/cardRepository";
 
 
-async function cardPost(name: string, userId: number) {
-    const user = await HomeRepository.UserExists(userId)
-    if (!user) {
-        throw unauthorizedError()
-    }
-    const month = await CardRepository.ifMonthExists(userId)
+async function cardPost(name: string, monthId: number, userId: number) {
+    const month = await ownershipRepository.findMonthByIdAndUserId(monthId, userId);
     if (!month) {
-        throw unauthorizedType("Mês não registrado")
+        throw notFoundError("Mês não encontrado.");
     }
 
-    const card = await CardRepository.cardPost(name, month.id);
-    return card
+    return CardRepository.cardPost(name, monthId);
 }
 
-async function cardDelete(id: number) {
-    const cardExists = await CardRepository.cardExists(id);
-    if(cardExists.length === 0){
-        throw unauthorizedType("Cartão não registrado no banco de dados")
+async function cardDelete(id: number, userId: number) {
+    const card = await ownershipRepository.findCardByIdAndUserId(id, userId);
+    if (!card) {
+        throw notFoundError("Cartão não encontrado.");
     }
-    const card = await CardRepository.cardDelete(id)
-    return card
+
+    await CardRepository.cardDelete(id);
+    return { id };
 }
 
 export const CardService = {
-    cardPost, cardDelete
+    cardPost,
+    cardDelete,
 };

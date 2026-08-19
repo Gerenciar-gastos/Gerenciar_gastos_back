@@ -1,43 +1,26 @@
 import prisma from "@/database/database";
 
 
-
-async function cardPost(name: string, MonthId: number) {
-    const homeMonth = await prisma.card.create({
+async function cardPost(name: string, monthId: number) {
+    return prisma.card.create({
         data: {
             name,
             month: {
-                connect: { id: MonthId }
-            }
-        }
+                connect: { id: monthId },
+            },
+        },
     });
-    return homeMonth
-}
-
-async function ifMonthExists(userId: number) {
-    const month = await prisma.month.findFirst({
-        where: { userId }
-    });
-    return month
-}
-
-async function cardExists(id: number) {
-    const card = await prisma.card.findMany({
-        where: {
-            id
-        }
-    })
-    return card
 }
 
 async function cardDelete(id: number) {
-    const card = await prisma.card.delete({
+    await prisma.card.delete({
         where: {
-            id
-        }
-    })
+            id,
+        },
+    });
 }
 
 export const CardRepository = {
-    cardPost, ifMonthExists, cardExists, cardDelete
+    cardPost,
+    cardDelete,
 };

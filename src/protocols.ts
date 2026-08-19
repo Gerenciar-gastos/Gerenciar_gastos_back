@@ -1,4 +1,10 @@
 
+export type ApiErrorBody = {
+  message: string;
+  code: string;
+  details?: string;
+};
+
 export type ApplicationError = {
   name: string;
   message: string;

@@ -1,16 +1,22 @@
 import prisma from "@/database/database";
 
 async function registerPost(name: string, hashedPassword: string, cpf: string, email: string) {
-    const result = await prisma.users.create({
+    return prisma.users.create({
         data: {
             name,
             password: hashedPassword,
             cpf,
-            email
+            email,
+        },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            cpf: true,
+            createdAt: true,
+            updatedAt: true,
         },
     });
-
-    return result;
 }
 
 async function searchingEmail(email: string) {
