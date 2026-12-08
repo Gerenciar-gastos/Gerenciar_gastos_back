@@ -12,8 +12,7 @@ async function addexpensesPost(req: Request, res: Response) {
 
 async function deleteExpensesDelete(req: Request, res: Response) {
     const id = Number(req.params.id);
-    const { userId } = req;
-    const expenses = await expensesService.deleteExpensesDelete(id, userId);
+    const expenses = await expensesService.deleteExpensesDelete(id);
     res.status(httpStatus.OK).send(expenses);
 }
 

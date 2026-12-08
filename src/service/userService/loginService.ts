@@ -16,11 +16,16 @@ async function loginPost({ mode, password }) {
     throw invalidCredentialsError("senha não corresposnde");
   }
 
-  const token = jwt.sign( { userId: login.id, email: login.email }, process.env.JWT_SECRET,{ expiresIn: '2d' }  ); 
+  const token = jwt.sign(
+    { userId: login.id, email: login.email, isAdmin: login.isAdmin },
+    process.env.JWT_SECRET,
+    { expiresIn: "2d" }
+  );
   const session = await sessionRepository.sessionToken(token, login.id);
   const list = {
     email: login.email,
     name: login.name,
+    isAdmin: login.isAdmin,
   };
   return [list, session];
 }

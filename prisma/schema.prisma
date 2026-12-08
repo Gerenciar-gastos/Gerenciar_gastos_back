@@ -9,17 +9,32 @@ datasource db {
 }
 
 model Users {
-  id        Int       @id @default(autoincrement())
-  email     String    @unique @db.VarChar(255)
-  cpf       String    @unique
-  password  String    @db.VarChar(255)
-  name      String    @db.VarChar(50)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  sessions  Session[] @relation()
-  Month     Month[]
+  id            Int             @id @default(autoincrement())
+  email         String          @unique @db.VarChar(255)
+  cpf           String          @unique
+  password      String          @db.VarChar(255)
+  name          String          @db.VarChar(50)
+  isAdmin             Boolean         @default(false)
+  linkReviewDismissed Boolean         @default(false)
+  createdAt           DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  sessions      Session[]       @relation()
+  Month         Month[]
+  expensePerson ExpensePerson[]
 
   @@map("users")
+}
+
+model ExpensePerson {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique @db.VarChar(50)
+  userId    Int?
+  user      Users?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  expense   Expense[]
+
+  @@map("expense_person")
 }
 
 model Session {
@@ -58,12 +73,14 @@ model Card {
 }
 
 model Expense {
-  id     Int     @id @default(autoincrement())
-  card   Card    @relation(fields: [cardId], references: [id], onDelete: Cascade)
-  cardId Int
-  person String
-  name   String  @db.VarChar(100)
-  value  Float
+  id            Int            @id @default(autoincrement())
+  card          Card           @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  cardId        Int
+  person        String
+  personId      Int?
+  expensePerson ExpensePerson? @relation(fields: [personId], references: [id], onDelete: SetNull)
+  name          String         @db.VarChar(100)
+  value         Float
 
   @@map("expense")
 }

@@ -18,6 +18,7 @@
     "dev:migration:run": "npm run dev:load-envs -- prisma migrate deploy --schema ./prisma/schema.prisma",
     "dev:migration:generate": "npm run dev:load-envs prisma migrate dev --schema ./prisma/schema.prisma",
     "dev:seed": "npm run dev:load-envs prisma db seed --schema ./prisma/schema.prisma",
+    "dev:seed:admin": "npm run dev:load-envs -- ts-node prisma/seedAdmin.ts",
     "dev": "nodemon -r tsconfig-paths/register src/server.ts"
   },
   "prisma": {

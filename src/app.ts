@@ -8,6 +8,7 @@ import { UserRouter } from "./routes";
 import { homeRouter } from "./routes/homeRouter";
 import { cardRouter } from "./routes/cardRouter";
 import { expensesRouter } from "./routes/expensesRouter";
+import { peopleRouter } from "./routes/peopleRouter";
 
 dotenv.config();
 
@@ -23,6 +24,7 @@ app
     .use("/home", homeRouter)
     .use("/card", cardRouter)
     .use("/expenses", expensesRouter)
+    .use("/people", peopleRouter)
 
 
 

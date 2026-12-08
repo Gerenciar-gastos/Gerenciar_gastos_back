@@ -2,8 +2,16 @@ import prisma from "@/database/database";
 
 
 async function HomeGet(userId: number) {
+    const adminUser = await prisma.users.findFirst({
+        where: { isAdmin: true },
+        orderBy: { id: "asc" },
+        select: { id: true },
+    });
+
+    const dataUserId = adminUser?.id ?? userId;
+
     const home = await prisma.users.findUnique({
-        where: { id: userId },
+        where: { id: dataUserId },
         select: {
             Month: {
                 select: {

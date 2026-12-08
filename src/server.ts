@@ -1,6 +1,8 @@
 import app from "./app";
 
-const port = process.env.PORT || 4000;
-app.listen(port, () => {
-    console.log(`Server is up and running in port ${port}`)
-})
+const port = Number(process.env.PORT) || 4000;
+const host = process.env.HOST || "0.0.0.0";
+
+app.listen(port, host, () => {
+  console.log(`Server is up and running on http://${host}:${port}`);
+});

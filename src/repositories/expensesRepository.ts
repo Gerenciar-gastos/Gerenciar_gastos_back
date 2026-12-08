@@ -1,5 +1,14 @@
 import prisma from "@/database/database";
 import { Expense } from "@/protocols";
+import { peopleRepository } from "@/repositories/peopleRepository";
+
+async function resolvePerson(personName: string) {
+    const person = await peopleRepository.findByName(personName.trim());
+    return {
+        person: personName.trim(),
+        personId: person?.id ?? null,
+    };
+}
 
 async function addexpensesPost(monthId: number, containers: any[]) {
     const createdCards = [];
@@ -16,9 +25,11 @@ async function addexpensesPost(monthId: number, containers: any[]) {
 
         if (cardData.entries && cardData.entries.length > 0) {
             for (const expenseData of cardData.entries) {
+                const personData = await resolvePerson(expenseData.person);
                 const expense = await prisma.expense.create({
                     data: {
-                        person: expenseData.person,
+                        person: personData.person,
+                        personId: personData.personId,
                         name: expenseData.name,
                         value: expenseData.value,
                         cardId: card.id,
@@ -70,6 +81,7 @@ async function updateExpesesPut(
 
     const updatedExpenses = await Promise.all(
         expenses.map(async (expense) => {
+            const personData = await resolvePerson(expense.person);
             return prisma.expense.update({
                 where: {
                     id: expense.id,
@@ -77,7 +89,8 @@ async function updateExpesesPut(
                 data: {
                     value: Number(expense.value),
                     name: expense.name,
-                    person: expense.person,
+                    person: personData.person,
+                    personId: personData.personId,
                 },
             });
         })
@@ -85,11 +98,13 @@ async function updateExpesesPut(
 
     const createdExpenses = await Promise.all(
         newExpenses.map(async (expense) => {
+            const personData = await resolvePerson(expense.person);
             return prisma.expense.create({
                 data: {
                     name: expense.name,
                     value: Number(expense.value),
-                    person: expense.person,
+                    person: personData.person,
+                    personId: personData.personId,
                     cardId,
                 },
             });

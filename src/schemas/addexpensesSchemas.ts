@@ -6,11 +6,9 @@ const entrySchema = Joi.object({
         "string.empty": "O campo 'name' não pode estar vazio",
         "string.min": "O campo 'name' precisa ter pelo menos 2 caracteres",
     }),
-    person: Joi.string().valid(
-        "Monique", "Lauro", "Sheure", "Senira", "Patrick", "Gerson",
-        "Juliele", "Lucimar"
-    ).required().messages({
-        "any.only": "O campo 'person' deve ser um dos nomes válidos",
+    person: Joi.string().trim().min(2).max(50).required().messages({
+        "string.empty": "Selecione uma pessoa.",
+        "string.min": "Selecione uma pessoa válida.",
     }),
     value: Joi.number().positive().required().messages({
         "number.base": "O campo 'value' deve ser um número",
